@@ -1,0 +1,660 @@
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Tabler/SQLAdmin стили -->
+  <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/tabler.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/tabler-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/fontawesome.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/select2.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/flatpickr.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/main.css') }}">
+  {% if admin.favicon_url %}
+  <link rel="icon" href="{{ admin.favicon_url }}">
+  {% endif %}
+  {% block head %}{% endblock %}
+  <title>{{ admin.title or "Админка" }}</title>
+  <style>
+  @media (max-width: 575.98px) {
+    .card-header {
+      margin-top: 0 !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+    }
+    .card {
+      margin-top: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      border-radius: 0 !important;
+    }
+    .container-fluid, main.py-4 {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+
+    /* Карточки Messages */
+    table.messages-table          { table-layout: fixed; width: 100%; }
+    table.messages-table thead    { display: none; }
+    table.messages-table tbody,
+    table.messages-table tr,
+    .messages-table td       { display: block; width: 100%; }
+  
+    /* Сама «карточка‑ряд» */
+    table.messages-table tr {
+      margin-bottom: .75rem;
+      border: 1px solid #dee2e6;
+      border-radius: .35rem;
+      background: #fff;
+      padding: .6rem .75rem .55rem;
+    }
+  
+    /* Чекбокс — показываем первым «элементом» карты */
+    table.messages-table td.select-col {
+      display: block;
+      width: auto;
+      padding: 0;
+      margin-bottom: .35rem;
+    }
+    table.messages-table td.select-col input[type="checkbox"] {
+      transform: scale(1.25);
+      margin: 0;
+    }
+  
+    /* Остальные поля */
+    table.messages-table td {
+      border: 0;
+      padding: .15rem 0;
+      font-size: .875rem;
+      overflow: hidden;
+      word-break: break-word;
+      white-space: normal;
+    }
+  
+    /* Подпись «field:» ставим впереди значения */
+    table.messages-table td::before {
+      content: attr(data-label) ": ";
+      font-weight: 600;
+      color: #6c757d;
+    }
+    table.users-table          { table-layout: fixed; width: 100%; }
+    table.users-table thead    { display: none; }
+    table.users-table tbody,
+    table.users-table tr,
+    table.users-table td       { display: block; width: 100%; }
+    table.users-table tr {
+      margin-bottom: .75rem;
+      border: 1px solid #dee2e6;
+      border-radius: .35rem;
+      background: #fff;
+      padding: .6rem .75rem .55rem;
+    }
+    table.users-table td {
+      border: 0;
+      padding: .15rem 0;
+      font-size: .875rem;
+      overflow: hidden;
+      word-break: break-word;
+      white-space: normal;
+    }
+    table.users-table td::before {
+      content: attr(data-label) ': ';
+      font-weight: 600;
+      color: #6c757d;
+    }
+  }
+  @media (max-width: 575.98px) {
+    td.select-col.select-mobile {
+      display: flex !important;
+      align-items: center !important;
+      min-height: 36px !important;
+      padding: 6px 0 !important;
+    }
+    td.select-col.select-mobile input[type="checkbox"] {
+      transform: scale(1.3);
+      margin-right: 8px;
+    }
+  }
+  /* Кнопки «Экспорт / + Новый */
+  @media (max-width: 575.98px) {
+    .top-actions .btn { width: 100%; margin-bottom: .5rem; }
+  }
+  @media (max-width: 600px) {
+    .card {
+      margin: 0 !important;
+      border-radius: 0 !important;
+    }
+    .form-control, .btn, .input-group {
+      width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box;
+    }
+    .btn-group, .d-flex {
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    .card-footer {
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    .card-header, .card-body, .card-footer {
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+  }
+  /* Автоматизированный отступ под фиксированный футер */
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 120px) !important;
+  }
+  .pb-footer {
+    padding-bottom: env(safe-area-inset-bottom, 120px) !important;
+  }
+  @media (max-width: 575.98px) {
+    .card {
+      display: flex !important;
+      flex-direction: column !important;
+      height: calc(100vh - 56px - 133px); /* 56px — navbar, 133px — footer */
+      min-height: 0 !important;
+    }
+    .table-responsive {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: auto !important;
+    }
+    table.messages-table,
+    table.users-table {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+    }
+    table.messages-table tbody,
+    table.users-table tbody {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 8px;
+    }
+    table.messages-table tr,
+    table.users-table tr {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .card-footer.fixed-bottom {
+      position: fixed !important;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1050;
+      width: 100%;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      min-height: 133px !important; /* реальная высота футера */
+    }
+    .pb-footer, body {
+      padding-bottom: 0 !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card-header .top-actions {
+      margin-left: auto !important;
+      flex-direction: row !important;
+      justify-content: flex-end !important;
+      width: 100%;
+      gap: 8px !important;
+    }
+    .card-header .top-actions .btn {
+      margin-bottom: 0 !important;
+      margin-right: 4px !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card-body {
+      height: auto !important;
+      min-height: 0 !important;
+      flex: none !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+    }
+  }
+  /* Перенос текста в деталях */
+  .table td, .table th {
+    word-break: break-all;
+    white-space: normal;
+    max-width: 320px;
+    vertical-align: middle !important;
+  }
+
+  /* Сетка для картинок — по умолчанию grid (десктоп) */
+  .images-preview, .images_preview, .images-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    padding-bottom: 8px;
+    overflow-x: unset;
+  }
+  .images-preview img,
+  .images_preview img,
+  .images-list img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover !important;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  @media (max-width: 575.98px) {
+    .images-preview, .images_preview, .images-list {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .images-preview img,
+    .images_preview img,
+    .images-list img {
+      width: 320px !important;
+      height: 320px !important;
+      min-width: 320px !important;
+      min-height: 320px !important;
+      max-width: 320px !important;
+      max-height: 320px !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    td.text-end,
+    td.text-end.d-flex {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    td.text-end .btn, td.text-end a, td.text-end i {
+      margin-bottom: 0 !important;
+      margin-right: 0 !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    table.users-table td.text-end,
+    table.users-table td.text-end.d-flex,
+    table.messages-table td.text-end,
+    table.messages-table td.text-end.d-flex {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+      padding: .15rem 0;
+    }
+    table.users-table td.text-end > a,
+    table.users-table td.text-end > button,
+    table.messages-table td.text-end > a,
+    table.messages-table td.text-end > button {
+      flex: 0 0 auto;
+      margin-bottom: 0 !important;
+      margin-right: 0 !important;
+    }
+  }
+  .actions-col a, .actions-col i {
+    vertical-align: middle;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    width: 24px;
+    padding: 0;
+    margin: 0;
+    font-size: 18px;
+  }
+  .actions-col {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 8px;
+  }
+  @media (min-width: 576px) {
+    .actions-col {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card-row,
+    table.messages-table tr,
+    table.users-table tr {
+      position: relative !important;
+    }
+    .actions-col.actions-mobile {
+      position: absolute !important;
+      top: 8px;
+      right: 12px;
+      z-index: 2;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      width: auto;
+      height: auto;
+    }
+    .actions-col.actions-mobile a,
+    .actions-col.actions-mobile i {
+      font-size: 18px;
+      height: 22px;
+      width: 22px;
+      margin: 0 2px;
+    }
+  }
+  .details-table th:first-child,
+  .details-table td:first-child {
+    width: 180px !important;
+    min-width: 120px !important;
+    max-width: 240px;
+  }
+  @media (max-width: 575.98px) {
+    .card-footer .d-grid.gap-2,
+    .card-footer .d-flex.gap-2 {
+      gap: 4px !important;
+    }
+    .card-footer .btn,
+    .card-footer .w-100 {
+      margin-bottom: 2px !important;
+    }
+  }
+  .actions-col a, .actions-col a i {
+    color:rgb(16, 85, 189) !important;
+    transition: color 0.2s;
+  }
+  .actions-col a:hover, .actions-col a:hover i {
+    color:rgba(10, 87, 202, 0.57) !important;
+  }
+  @media (max-width: 575.98px) {
+    .details-table td, .details-table th {
+      max-width: 100vw !important;
+      word-break: break-word !important;
+      white-space: pre-line !important;
+      overflow-wrap: break-word !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .images-preview img,
+    .images_preview img,
+    .images-list img {
+      width: 120px !important;
+      height: 120px !important;
+      min-width: 120px !important;
+      min-height: 120px !important;
+      max-width: 120px !important;
+      max-height: 120px !important;
+    }
+    .details-table td, .details-table th {
+      padding: 4px 6px !important;
+      font-size: 0.95rem !important;
+    }
+    .details-table tr {
+      display: block;
+      margin-bottom: 10px;
+    }
+    .details-table th, .details-table td {
+      display: block;
+      width: 100% !important;
+      box-sizing: border-box;
+    }
+    .details-table th {
+      font-weight: 600;
+      color: #6c757d;
+      padding-bottom: 2px !important;
+    }
+    .details-table td {
+      padding-top: 0 !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .details-table th {
+      font-weight: bold !important;
+      color: #222 !important;
+      padding-bottom: 2px !important;
+      font-size: 1.05rem !important;
+      letter-spacing: 0.01em;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card-body {
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      padding-bottom: 140px !important;
+    }
+    .card {
+      min-height: 0 !important;
+      height: auto !important;
+      max-height: 100vh !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card {
+      margin-top: 12px !important;
+      padding-top: 8px !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .table-responsive.d-flex {
+      display: block !important;
+    }
+    .table-responsive {
+      min-height: 200px !important;
+      height: auto !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card-body {
+      min-height: 0 !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .card.d-flex {
+      display: block !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    /* Карточный вид для users-table и messages-table */
+    table.users-table thead, table.messages-table thead { display: none; }
+    table.users-table tbody,
+    table.users-table tr,
+    table.users-table td,
+    table.messages-table tbody,
+    table.messages-table tr,
+    table.messages-table td { display: block; width: 100%; }
+    table.users-table tr, table.messages-table tr {
+      margin-bottom: .75rem;
+      border: 1px solid #dee2e6;
+      border-radius: .35rem;
+      background: #fff;
+      padding: .6rem .75rem .55rem;
+      position: relative;
+    }
+    table.users-table td, table.messages-table td {
+      border: 0;
+      padding: .15rem 0;
+      font-size: .875rem;
+      overflow: hidden;
+      word-break: break-word;
+      white-space: normal;
+    }
+    table.users-table td::before, table.messages-table td::before {
+      content: attr(data-label) ': ';
+      font-weight: 600;
+      color: #6c757d;
+    }
+    /* Чекбокс — показываем первым элементом карты */
+    td.select-col.select-mobile {
+      display: flex !important;
+      align-items: center !important;
+      min-height: 36px !important;
+      padding: 6px 0 !important;
+    }
+    td.select-col.select-mobile input[type="checkbox"] {
+      transform: scale(1.3);
+      margin-right: 8px;
+    }
+    /* Кнопки действий — современный стиль */
+    .actions-col.actions-mobile {
+      position: absolute !important;
+      top: 8px;
+      right: 12px;
+      z-index: 2;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      width: auto;
+      height: auto;
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    .actions-col.actions-mobile a,
+    .actions-col.actions-mobile i {
+      font-size: 18px;
+      height: 22px;
+      width: 22px;
+      margin: 0 2px;
+      color: rgb(16, 85, 189) !important;
+      transition: color 0.2s;
+    }
+    .actions-col.actions-mobile a:hover,
+    .actions-col.actions-mobile a:hover i {
+      color: rgba(10, 87, 202, 0.57) !important;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .table-responsive {
+      display: flex !important;
+      flex-direction: column !important;
+      height: calc(100vh - 56px - 133px) !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: hidden !important;
+      padding-bottom: 140px !important;
+    }
+    table.users-table,
+    table.messages-table {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 0 !important;
+    }
+    table.users-table tbody,
+    table.messages-table tbody {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      gap: 8px;
+      overflow-y: unset !important;
+    }
+    table.users-table tr,
+    table.messages-table tr {
+      flex: 1 1 0;
+      min-height: 80px;
+      max-height: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+  }
+  @media (max-width: 575.98px) {
+    table.users-table tr, table.messages-table tr {
+      min-height: 60px; /* было 80px */
+      max-height: 200px !important;
+      padding: .4rem .5rem .4rem; /* было .6rem .75rem .55rem */
+      margin-bottom: .5rem; /* было .75rem */
+    }
+    .images-preview img,
+    .images_preview img,
+    .images-list img {
+      width: 80px !important;
+      height: 80px !important;
+      min-width: 80px !important;
+      min-height: 80px !important;
+      max-width: 80px !important;
+      max-height: 80px !important;
+    }
+    .card-footer.fixed-bottom {
+      min-height: 150px !important; /* было 133px */
+      padding-top: 2px !important;
+      padding-bottom: 2px !important;
+    }
+    .card-header, .card-body, .card-footer {
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+    }
+    .card-body {
+      padding-bottom: 10px !important; /* было 140px */
+    }
+  }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="{{ request.url_for('admin:index') }}">Админка</a>
+      <!-- Удалена кнопка navbar-toggler и offcanvas-меню -->
+      <div class="navbar-nav ms-auto">
+        <div class="nav-item text-nowrap">
+          <a class="nav-link px-3" href="{{ request.url_for('admin:logout') }}">
+            Выйти
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <main class="py-4">
+      {% block main %}
+      {% endblock %}
+    </main>
+  </div>
+
+  <!-- Скрипты: только Tabler/SQLAdmin -->
+  <script type="text/javascript" src="{{ url_for('admin:statics', path='js/tabler.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('admin:statics', path='js/jquery.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('admin:statics', path='js/select2.full.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('admin:statics', path='js/flatpickr.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('admin:statics', path='js/main.js') }}"></script>
+  {% block tail %}{% endblock %}
+</body>
+</html>
